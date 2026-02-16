@@ -104,14 +104,14 @@ export default function DotGridBackground() {
         resizeCanvas();
 
         // Grid configuration
-        const dotSize = 6;
+        const dotSize = 14;
         const spacing = 10;
 
         let time = 0;
         const noise = noiseRef.current;
 
         const animate = () => {
-            time += 0.00015; // Extremely slow drift for calm effect
+            time += 0.00008; // Very slow drift for calm, smooth effect
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
             const cols = Math.ceil(canvas.width / spacing) + 1;
@@ -142,11 +142,11 @@ export default function DotGridBackground() {
                     const colorIndex = Math.floor(normalizedNoise * 5) % 5;
 
                     const pastelColors = [
-                        { r: 255, g: 105, b: 180 }, // Vivid Pink
-                        { r: 186, g: 85, b: 211 },  // Vivid Purple  
-                        { r: 100, g: 149, b: 237 }, // Vivid Blue
-                        { r: 72, g: 209, b: 204 },  // Vivid Teal
-                        { r: 255, g: 215, b: 100 }, // Vivid Yellow
+                        { r: 138, g: 43, b: 226 },  // Blue-Violet
+                        { r: 123, g: 104, b: 238 }, // Medium Slate Blue
+                        { r: 147, g: 112, b: 219 }, // Medium Purple
+                        { r: 106, g: 90, b: 205 },  // Slate Blue
+                        { r: 72, g: 61, b: 139 },   // Dark Slate Blue
                     ];
 
                     const selectedColor = pastelColors[colorIndex];
