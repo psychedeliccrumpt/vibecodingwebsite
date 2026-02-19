@@ -5,6 +5,7 @@ import { Plus, X, ExternalLink, Trash2, Calendar, Link as LinkIcon, Image as Ima
 import DotGridBackground from './components/DotGridBackground';
 import ProjectShowcase from './components/ProjectShowcase';
 import SubmitProject from './pages/SubmitProject';
+import Profile from './pages/Profile';
 import { supabase } from './lib/supabaseClient';
 import { cn } from './lib/utils';
 
@@ -29,6 +30,7 @@ export default function App() {
     const [loading, setLoading] = useState(true);
     const [activeFilter, setActiveFilter] = useState('all'); // 'all', 'my-projects', 'my-drafts'
     const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+    const searchInputRef = { current: null }; // Will be assigned via ref
 
     // User State from Supabase Auth
     const [user, setUser] = useState(null);
@@ -116,7 +118,20 @@ export default function App() {
         // Listen for changes
         mediaQuery.addEventListener('change', updateTheme);
 
-        return () => mediaQuery.removeEventListener('change', updateTheme);
+    }, []);
+
+    // Keyboard shortcut for search (Cmd+K)
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                const searchInput = document.getElementById('search-input');
+                searchInput?.focus();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
     }, []);
 
     const handleImageUpload = (e) => {
@@ -264,7 +279,6 @@ export default function App() {
                                 </h1>
                                 <nav className="hidden md:flex items-center gap-6 text-sm">
                                     <a href="#projects" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">Projects</a>
-                                    <a href="#community" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">Community</a>
                                 </nav>
                             </div>
 
@@ -313,20 +327,20 @@ export default function App() {
                                                                 Explore Projects
                                                             </button>
                                                             <button
-                                                                onClick={() => { setActiveFilter('my-projects'); setIsUserDropdownOpen(false); }}
+                                                                onClick={() => { navigate('/profile?tab=published'); setIsUserDropdownOpen(false); }}
                                                                 className={cn(
                                                                     "w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors",
-                                                                    activeFilter === 'my-projects' ? "bg-primary/10 text-primary" : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5"
+                                                                    "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5"
                                                                 )}
                                                             >
                                                                 <LayoutIcon size={16} />
                                                                 My Projects
                                                             </button>
                                                             <button
-                                                                onClick={() => { setActiveFilter('my-drafts'); setIsUserDropdownOpen(false); }}
+                                                                onClick={() => { navigate('/profile?tab=drafts'); setIsUserDropdownOpen(false); }}
                                                                 className={cn(
                                                                     "w-full flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors",
-                                                                    activeFilter === 'my-drafts' ? "bg-primary/10 text-primary" : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5"
+                                                                    "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5"
                                                                 )}
                                                             >
                                                                 <FileText size={16} />
@@ -362,75 +376,91 @@ export default function App() {
                     {/* Hero Section - TRAE.ai Style */}
                     <section className="container mx-auto px-8 pt-24 pb-16 min-h-[85vh] flex items-center relative z-10">
                         <div className="max-w-3xl">
-                            <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-                                <span className="text-primary dark:text-primary">Create.</span>
-                                <br />
-                                <span className="text-primary dark:text-primary">Share.</span>
-                                <br />
-                                <span className="text-primary dark:text-primary block mb-0">Connect.</span>
-                                <br />
-                                <span className="text-gray-900 dark:text-white press-start-2p-regular tracking-wide">VIBELAB</span>
+                            <h1 className="flex flex-col mb-8">
+                                <span className="text-5xl md:text-7xl font-bold text-primary dark:text-primary leading-none flex items-center h-[1em]">Create.</span>
+                                <span className="text-5xl md:text-7xl font-bold text-primary dark:text-primary leading-none flex items-center h-[1em]">Share.</span>
+                                <span className="text-5xl md:text-7xl font-bold text-primary dark:text-primary leading-none flex items-start h-[2em]">Connect.</span>
+                                <span className="text-gray-900 dark:text-white press-start-2p-regular tracking-normal text-5xl md:text-7xl flex items-center h-[1em] leading-none">VIBELAB</span>
                             </h1>
 
-                            <p className="text-lg text-gray-600 dark:text-gray-400 mb-8 max-w-xl">
+                            <p className="text-lg text-gray-600 dark:text-gray-400 mb-7 max-w-xl">
                                 Your space to share projects, discover ideas, and join a community of makers.
-                                Whether it's a weekend experiment, a moonshot idea, or a shipped product—this is your space to showcase it to the world.
+                                Whether it's a weekend experiment, a moonshot idea, or a shipped product, this is your space to showcase it to the world.
                             </p>
 
                             <div className="flex flex-wrap items-center gap-4">
                                 <button
                                     onClick={handleShareProject}
-                                    className="px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-all flex items-center gap-2"
+                                    className="px-6 py-4 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all flex items-center gap-3 press-start-2p-regular text-[10px] tracking-normal"
                                 >
-                                    <Plus size={20} />
+                                    <Plus size={16} />
                                     Share My Project
                                 </button>
                                 <button
                                     onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
-                                    className="px-6 py-3 bg-gray-100 dark:bg-white/5 text-gray-900 dark:text-white rounded-lg font-medium hover:bg-gray-200 transition-all border border-gray-200 dark:border-white/10"
+                                    className="px-6 py-4 bg-gray-100 dark:bg-white/5 text-gray-900 dark:text-white rounded-lg hover:bg-gray-200 transition-all border border-gray-200 dark:border-white/10 press-start-2p-regular text-[10px] tracking-normal"
                                 >
                                     Explore Projects
                                 </button>
                             </div>
-
-                            <div className="mt-8 text-sm text-gray-500">
-                                <a href="#" className="hover:text-gray-900 dark:text-white transition-colors underline underline-offset-4">
-                                    All Creators →
-                                </a>
-                            </div>
                         </div>
                     </section>
 
-                    {/* Project Showcase */}
-                    <ProjectShowcase projects={products.filter(p => p.is_published)} />
 
                     {/* Projects Section */}
                     <main id="projects" className="container mx-auto px-8 py-16 scroll-mt-20 relative z-10">
-                        {/* Search Bar */}
-                        <div className="mb-8">
-                            <div className="relative max-w-2xl">
-                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                        {/* Search Bar - Refined UI/UX */}
+                        <div className="mb-12">
+                            <motion.div
+                                initial={false}
+                                animate={{ scale: 1 }}
+                                whileFocus={{ scale: 1.02 }}
+                                className="relative max-w-2xl group"
+                            >
+                                <div className="absolute inset-0 bg-primary/20 blur-2xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-500 rounded-full -z-10" />
+
+                                <label htmlFor="search-input" className="absolute left-4 top-1/2 -translate-y-1/2 cursor-text z-10">
+                                    <Search className="w-5 h-5 text-gray-400 group-focus-within:text-primary transition-colors" />
+                                </label>
+
                                 <input
+                                    id="search-input"
                                     type="text"
-                                    placeholder="Search projects by title, description, or tags..."
+                                    placeholder="Search projects..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full pl-12 pr-4 py-3 bg-white dark:bg-black/40 border border-gray-200 dark:border-white/10 rounded-xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all"
+                                    className="w-full pl-12 pr-16 py-4 bg-white/40 dark:bg-black/40 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-2xl text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all shadow-lg shadow-black/5"
                                 />
+
+                                {/* Keyboard Shortcut Indicator */}
+                                <div className="absolute right-12 top-1/2 -translate-y-1/2 flex items-center gap-1.5 px-2 py-1 rounded-md bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 opacity-60 group-focus-within:opacity-0 transition-opacity pointer-events-none">
+                                    <span className="text-[10px] font-bold text-gray-400">⌘</span>
+                                    <span className="text-[10px] font-bold text-gray-400">K</span>
+                                </div>
+
                                 {searchQuery && (
                                     <button
                                         onClick={() => setSearchQuery('')}
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors p-1 hover:bg-gray-100 dark:hover:bg-white/10 rounded-lg"
                                     >
-                                        <X className="w-5 h-5" />
+                                        <X className="w-4 h-4" />
                                     </button>
                                 )}
-                            </div>
-                            {searchQuery && (
-                                <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                                    Found {filteredProducts.length} {filteredProducts.length === 1 ? 'project' : 'projects'}
-                                </p>
-                            )}
+                            </motion.div>
+
+                            <AnimatePresence mode="wait">
+                                {searchQuery && (
+                                    <motion.p
+                                        initial={{ opacity: 0, y: -10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -10 }}
+                                        className="mt-3 text-sm font-medium text-primary flex items-center gap-2"
+                                    >
+                                        <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                                        Found {filteredProducts.length} {filteredProducts.length === 1 ? 'project' : 'projects'} matching your vibe
+                                    </motion.p>
+                                )}
+                            </AnimatePresence>
                         </div>
 
                         {/* Filter Indicator */}
@@ -570,68 +600,17 @@ export default function App() {
                         </div>
                     </section>
 
-                    {/* Features Section */}
-                    <section className="container mx-auto px-8 py-24 relative z-10">
-                        <div className="max-w-5xl">
-                            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-12">
-                                Why VibeLab?
-                            </h2>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                                <div className="space-y-3">
-                                    <div className="text-3xl">🚀</div>
-                                    <h3 className="text-xl font-semibold text-primary">Ship Fast</h3>
-                                    <p className="text-gray-400 leading-relaxed">
-                                        No complexity. Just add your project, share the link, and let the world see what you're building.
-                                    </p>
-                                </div>
-                                <div className="space-y-3">
-                                    <div className="text-3xl">💡</div>
-                                    <h3 className="text-xl font-semibold text-primary">Get Inspired</h3>
-                                    <p className="text-gray-400 leading-relaxed">
-                                        Browse through a diverse collection of projects and discover what others are creating right now.
-                                    </p>
-                                </div>
-                                <div className="space-y-3">
-                                    <div className="text-3xl">🌟</div>
-                                    <h3 className="text-xl font-semibold text-primary">Build Community</h3>
-                                    <p className="text-gray-400 leading-relaxed">
-                                        Connect with like-minded creators and grow together in a supportive environment.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* CTA Section */}
-                    <section id="community" className="container mx-auto px-8 py-24 border-t border-white/5 relative z-10">
-                        <div className="max-w-3xl">
-                            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6">
-                                Join the Movement
-                            </h2>
-                            <p className="text-gray-400 text-lg mb-8">
-                                Start sharing your projects today and become part of a growing community of builders.
-                            </p>
-                            <button
-                                onClick={handleShareProject}
-                                className="px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-all inline-flex items-center gap-2"
-                            >
-                                <Plus size={20} />
-                                Share Your First Project
-                            </button>
-                        </div>
-                    </section>
 
                     {/* Footer */}
                     <footer className="container mx-auto px-8 py-12 border-t border-white/5 mt-12 relative z-10">
                         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                             <div>
                                 <div className="text-lg font-bold text-gray-900 dark:text-white mb-2">VibeLab</div>
-                                <p className="text-sm text-gray-500">Built with ❤️ by creators, for creators</p>
+                                <p className="text-sm text-gray-500">Built with love by creators, for creators</p>
                             </div>
                             <div className="flex gap-8 text-sm">
-                                <a href="#" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">Product</a>
-                                <a href="#" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">Projects</a>
-                                <a href="#" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">Community</a>
+                                <a href="#" className="text-gray-600 dark:text-gray-400 hover:teincrext-gray-900 dark:hover:text-white transition-colors">Product</a>
+                                <a href="#projects" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">Projects</a>
                                 <a href="#" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">Support</a>
                             </div>
                         </div>
@@ -742,6 +721,7 @@ export default function App() {
                 </div >
             } />
             < Route path="/submit-project" element={< SubmitProject user={user} />} />
+            < Route path="/profile" element={< Profile user={user} />} />
         </Routes >
     );
 }
